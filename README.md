@@ -7,19 +7,23 @@ Bezpečnost IoT bran, správa certifikátů přes EST/SCEP
 
 V repozitáři jsou dostupné scripty pro oba virtuální stroje.
 
-**Viruální stroje jsou ke stažení na : <url>https://drive.google.com/file/d/1CTuv1h6DssSuu-gEj6YiJwGDCnp7M03K/view?usp=sharing</url>>**
+**Viruální stroje jsou ke stažení na : <url>https://drive.google.com/file/d/1CTuv1h6DssSuu-gEj6YiJwGDCnp7M03K/view?usp=sharing</url>**
 
 ------------------------------------------------------------------
 
 Pístupové údaje k VM
 
-| --------- |    VM1    |    VM2    |
-| login     |   vm_ca   |   vm_cl   |
+| ----- 				|    VM1    |    VM2    |
+
+| login 			 |   vm_ca   |   vm_cl   |
+
 | password  |   vmca    |   vmcl    |
 
 
 IP adresy v Host only síti:
+
 |   VM1   |    192.168.56.10    |
+
 |   VM2   |    192.168.56.20    |
 
 NAT z DHCP
