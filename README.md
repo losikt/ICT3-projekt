@@ -7,7 +7,7 @@ Bezpečnost IoT bran, správa certifikátů přes EST/SCEP
 
 V repozitáři jsou dostupné scripty pro oba virtuální stroje.
 
-**Viruální stroje jsou ke stažení na : <url>https://drive.google.com/file/d/1CTuv1h6DssSuu-gEj6YiJwGDCnp7M03K/view?usp=sharing</url>**
+**Viruální stroje jsou ke stažení na : <url>[sharepoint](https://vutbr-my.sharepoint.com/:u:/r/personal/247574_vutbr_cz/_layouts/15/onedrive.aspx?id=%2Fpersonal%2F247574%5Fvutbr%5Fcz%2FDocuments%2FVMs%2Ezip&parent=%2Fpersonal%2F247574%5Fvutbr%5Fcz%2FDocuments&share=cQruVljLGcZWSaOpk3pMnU34EgUDoj6Dnsfc8qYy8vO4srQhZg)</url>**
 
 ------------------------------------------------------------------
 
