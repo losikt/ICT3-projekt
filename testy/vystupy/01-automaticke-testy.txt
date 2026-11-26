@@ -1,0 +1,105 @@
+
+=== T1  Bootstrap důvěry + prvotní zařazení jednorázovým tokenem
+  token: A6ZD-5P9B-HGGL-DS5R
+  | 2026-09-30 13:48:58 [INFO ] Kotva důvěry chybí, stahuji /cacerts bez ověření TLS (ověří se otiskem)
+  | 2026-09-30 13:48:58 [OK   ] Kotva důvěry ověřena: C = CZ, O = IoT Lab, CN = IoT Lab Root CA
+  | 2026-09-30 13:48:58 [INFO ] Prvotní zařazení (simpleenroll) zařízení iot-gw-test
+  | 2026-09-30 13:48:58 [OK   ] Certifikát získán: serial=5af78e099b7d517e069f12b7000a289157373a03 platnost_do="Sep 30 12:48:58 2026 GMT" zbyva=3600s
+  | 2026-09-30 13:48:59 [OK   ] Přihlášení certifikátem: { "device_id": "iot-gw-test", "serial": "5af78e099b7d517e069f12b7000a289157373a03", "not_after": "2026-09-30T12:48:58+00:00", "seconds_left": 3599, "message": "Autentizace klientským certifikátem proběhla úspěšně."}
+  PASS brána získala první certifikát
+
+=== T2  Opakované použití stejného tokenu (replay)
+  PASS token už byl spotřebován -> no active token for device (HTTP 401)
+
+=== T3  Chybný token + zablokování po 5 pokusech (brute force)
+  pokus 1: HTTP 401 invalid token
+  pokus 2: HTTP 401 invalid token
+  pokus 3: HTTP 401 invalid token
+  pokus 4: HTTP 401 invalid token
+  pokus 5: HTTP 401 invalid token
+  PASS i správný token je po 5 chybách zablokován -> token locked (too many failures) (HTTP 401)
+
+=== T4  Požadavek bez autentizace
+  PASS simpleenroll bez hesla -> authentication required (HTTP 401)
+
+=== T5  CSR s cizí identitou (token pro gw02, CN=gw01)
+  PASS podvržení identity -> CSR CN 'iot-gw-test' does not match device id (HTTP 400)
+
+=== T6  Poškozený podpis CSR (chybí proof-of-possession)
+  PASS neplatný podpis CSR -> CSR signature invalid (no proof of possession) (HTTP 400)
+
+=== T7  Obnova bez klientského certifikátu
+  PASS simplereenroll bez mTLS -> client certificate required (mTLS) (HTTP 401)
+
+=== T8  Obnova certifikátem z cizí (útočníkovy) CA
+  PASS server odmítl TLS handshake s cizím certifikátem (HTTP 000)
+
+=== T9  Pravidelná obnova (3 cykly) - rotace klíče i sériového čísla
+  | 2026-09-30 13:48:59 [INFO ] Obnova certifikátu (simplereenroll), stávající: serial=5af78e099b7d517e069f12b7000a289157373a03 platnost_do="Sep 30 12:48:58 2026 GMT" zbyva=3599s
+  | 2026-09-30 13:49:00 [OK   ] Certifikát obnoven:  serial=6b16560898749ecb068c4e77d7b970efaca66c1 platnost_do="Sep 30 12:48:59 2026 GMT" zbyva=3599s
+  | 2026-09-30 13:49:00 [OK   ] Přihlášení certifikátem: { "device_id": "iot-gw-test", "serial": "6b16560898749ecb068c4e77d7b970efaca66c1", "not_after": "2026-09-30T12:48:59+00:00", "seconds_left": 3598, "message": "Autentizace klientským certifikátem proběhla úspěšně."}
+  PASS cyklus 1: nové sériové číslo i nový klíč (2fbed15a5c7a1b6e -> 441935d3b1789abe)
+  | 2026-09-30 13:49:02 [INFO ] Obnova certifikátu (simplereenroll), stávající: serial=6b16560898749ecb068c4e77d7b970efaca66c1 platnost_do="Sep 30 12:48:59 2026 GMT" zbyva=3597s
+  | 2026-09-30 13:49:02 [OK   ] Certifikát obnoven:  serial=4089c9ee67c2806e886322a3a8f656ebf13d92a0 platnost_do="Sep 30 12:49:02 2026 GMT" zbyva=3600s
+  | 2026-09-30 13:49:02 [OK   ] Přihlášení certifikátem: { "device_id": "iot-gw-test", "serial": "4089c9ee67c2806e886322a3a8f656ebf13d92a0", "not_after": "2026-09-30T12:49:02+00:00", "seconds_left": 3599, "message": "Autentizace klientským certifikátem proběhla úspěšně."}
+  PASS cyklus 2: nové sériové číslo i nový klíč (441935d3b1789abe -> 76b792d34bbf8ab2)
+  | 2026-09-30 13:49:04 [INFO ] Obnova certifikátu (simplereenroll), stávající: serial=4089c9ee67c2806e886322a3a8f656ebf13d92a0 platnost_do="Sep 30 12:49:02 2026 GMT" zbyva=3598s
+  | 2026-09-30 13:49:05 [OK   ] Certifikát obnoven:  serial=1e2a3eabad7e13e7e5e639be37f0af65a708394f platnost_do="Sep 30 12:49:04 2026 GMT" zbyva=3599s
+  | 2026-09-30 13:49:05 [OK   ] Přihlášení certifikátem: { "device_id": "iot-gw-test", "serial": "1e2a3eabad7e13e7e5e639be37f0af65a708394f", "not_after": "2026-09-30T12:49:04+00:00", "seconds_left": 3598, "message": "Autentizace klientským certifikátem proběhla úspěšně."}
+  PASS cyklus 3: nové sériové číslo i nový klíč (76b792d34bbf8ab2 -> 38bfe480f9d2c9b0)
+
+=== T10 Nahrazený (superseded) certifikát
+  PASS starý certifikát už nelze použít k přihlášení -> certificate status=superseded (HTTP 403)
+
+=== T11 Podvržená CA při bootstrapu (špatný otisk v konfiguraci - MITM)
+  | 2026-09-30 13:49:07 [INFO ] Kotva důvěry chybí, stahuji /cacerts bez ověření TLS (ověří se otiskem)
+  | 2026-09-30 13:49:07 [ERROR] Otisk Root CA NESOUHLASÍ s konfigurací - možný útok MITM, končím
+  PASS klient odmítl CA, jejíž otisk nesouhlasí
+
+=== T12 Zablokování (revokace) zařízení administrátorem
+  | Zařízení iot-gw-test zablokováno, zneplatněno certifikátů: 4
+  PASS obnova zablokovaného zařízení -> device is blocked or unknown (HTTP 403)
+  PASS přihlášení revokovaným certifikátem (HTTP 403)
+  | Zařízení iot-gw-test odblokováno. Pro nové zařazení vytvoř token.
+
+=== T13 Vypršelý certifikát (druhá instance serveru, platnost 1 min)
+  | 2026-09-30 13:49:08 [INFO ] Kotva důvěry chybí, stahuji /cacerts bez ověření TLS (ověří se otiskem)
+  | 2026-09-30 13:49:08 [OK   ] Kotva důvěry ověřena: C = CZ, O = IoT Lab, CN = IoT Lab Root CA
+  | 2026-09-30 13:49:08 [INFO ] Prvotní zařazení (simpleenroll) zařízení iot-gw-test
+  | 2026-09-30 13:49:08 [OK   ] Certifikát získán: serial=5d0429db26b1236e4361e50430e4501b4ef49a2b platnost_do="Sep 30 11:50:08 2026 GMT" zbyva=60s
+  | 2026-09-30 13:49:08 [OK   ] Přihlášení certifikátem: { "device_id": "iot-gw-test", "serial": "5d0429db26b1236e4361e50430e4501b4ef49a2b", "not_after": "2026-09-30T11:50:08+00:00", "seconds_left": 59, "message": "Autentizace klientským certifikátem proběhla úspěšně."}
+  čekám 65 s na vypršení certifikátu...
+  | 2026-09-30 13:50:13 [ERROR] Certifikát vypršel - obnova přes mTLS není možná. Vytvoř na CA nový token a spusť: est-client bootstrap
+  PASS klient správně vyžaduje nové zařazení tokenem
+  PASS server odmítl TLS handshake s vypršelým certifikátem (HTTP 000)
+
+=== Auditní log serveru (posledních 25 událostí)
+ČAS                  IP         ZAŘÍZENÍ           OPERACE         VÝSLEDEK  DETAIL
+-----------------------------------------------------------------------------------
+2026-09-30 13:48:59  127.0.0.1  iot-gw-bruteforce  simpleenroll    DENIED    invalid token
+2026-09-30 13:48:59  127.0.0.1  iot-gw-bruteforce  simpleenroll    DENIED    invalid token
+2026-09-30 13:48:59  127.0.0.1  iot-gw-bruteforce  simpleenroll    DENIED    invalid token
+2026-09-30 13:48:59  127.0.0.1  iot-gw-bruteforce  simpleenroll    DENIED    token locked (too many failures)
+2026-09-30 13:48:59  127.0.0.1  -                  simpleenroll    DENIED    authentication required
+2026-09-30 13:48:59  127.0.0.1  iot-gw02           simpleenroll    DENIED    CSR CN 'iot-gw-test' does not match device id
+2026-09-30 13:48:59  127.0.0.1  iot-gw02           simpleenroll    DENIED    CSR signature invalid (no proof of possession)
+2026-09-30 13:48:59  127.0.0.1  -                  simplereenroll  DENIED    client certificate required (mTLS)
+2026-09-30 13:48:59  127.0.0.1  -                  tls-handshake   DENIED    unable to get local issuer certificate
+2026-09-30 13:48:59  127.0.0.1  iot-gw-test        simplereenroll  OK        old=5af78e099b7d517e069f12b7000a289157373a03 new=6b16560898749ecb068c4e77d7b970efaca66c1 rekey=yes not_after=2026-09-30 12:48:59Z
+2026-09-30 13:49:00  127.0.0.1  iot-gw-test        whoami          OK        serial=6b16560898749ecb068c4e77d7b970efaca66c1
+2026-09-30 13:49:02  127.0.0.1  iot-gw-test        simplereenroll  OK        old=6b16560898749ecb068c4e77d7b970efaca66c1 new=4089c9ee67c2806e886322a3a8f656ebf13d92a0 rekey=yes not_after=2026-09-30 12:49:02Z
+2026-09-30 13:49:02  127.0.0.1  iot-gw-test        whoami          OK        serial=4089c9ee67c2806e886322a3a8f656ebf13d92a0
+2026-09-30 13:49:04  127.0.0.1  iot-gw-test        simplereenroll  OK        old=4089c9ee67c2806e886322a3a8f656ebf13d92a0 new=1e2a3eabad7e13e7e5e639be37f0af65a708394f rekey=yes not_after=2026-09-30 12:49:04Z
+2026-09-30 13:49:05  127.0.0.1  iot-gw-test        whoami          OK        serial=1e2a3eabad7e13e7e5e639be37f0af65a708394f
+2026-09-30 13:49:07  127.0.0.1  iot-gw-test        whoami          DENIED    certificate status=superseded
+2026-09-30 13:49:07  127.0.0.1  -                  cacerts         OK
+2026-09-30 13:49:07  local      iot-gw-test        admin-revoke    OK        4 certs revoked
+2026-09-30 13:49:07  127.0.0.1  iot-gw-test        simplereenroll  DENIED    device is blocked or unknown
+2026-09-30 13:49:07  127.0.0.1  iot-gw-test        whoami          DENIED    certificate status=revoked
+2026-09-30 13:49:07  local      iot-gw-test        admin-unblock   OK
+2026-09-30 13:49:08  127.0.0.1  -                  cacerts         OK
+2026-09-30 13:49:08  127.0.0.1  iot-gw-test        simpleenroll    OK        serial=5d0429db26b1236e4361e50430e4501b4ef49a2b not_after=2026-09-30 11:50:08Z
+2026-09-30 13:49:08  127.0.0.1  iot-gw-test        whoami          OK        serial=5d0429db26b1236e4361e50430e4501b4ef49a2b
+2026-09-30 13:50:13  127.0.0.1  -                  tls-handshake   DENIED    certificate has expired
+
+VÝSLEDEK: 17 PASS, 0 FAIL

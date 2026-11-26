@@ -1,0 +1,12 @@
+[Unit]
+Description=Obnova certifikátu IoT brány každých 10 minut
+
+[Timer]
+# první běh 1 minutu po startu, pak vždy 10 minut po posledním běhu
+OnBootSec=1min
+OnUnitActiveSec=10min
+AccuracySec=5s
+Unit=est-client.service
+
+[Install]
+WantedBy=timers.target

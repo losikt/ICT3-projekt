@@ -1,0 +1,158 @@
+########## 1) GET /.well-known/est/cacerts ##########
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Request CERT (13):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (OUT), TLS handshake, Certificate (11):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519 / id-ecPublicKey
+* Server certificate:
+> GET /.well-known/est/cacerts HTTP/1.1
+> Host: est-ca.lab:8443
+> User-Agent: curl/8.5.0
+> Accept: */*
+> 
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+< HTTP/1.1 200 OK
+< Server: IoTLab-EST/1.0 
+< Date: Wed, 30 Sep 2026 11:50:47 GMT
+< Content-Type: application/pkcs7-mime
+< Content-Length: 1495
+< Content-Transfer-Encoding: base64
+< 
+--- tělo odpovědi (začátek) ---
+MIIESgYJKoZIhvcNAQcCoIIEOzCCBDcCAQExADAPBgkqhkiG9w0BBwGgAgQAoIIE
+GzCCAfwwggGDoAMCAQICFFuYv5+a3PTWH++cz9RjzdPElTLNMAoGCCqGSM49BAMD
+MDkxCzAJBgNVBAYTAkNaMRAwDgYDVQQKDAdJb1QgTGFiMRgwFgYDVQQDDA9Jb1Qg
+...
+--- dekódováno ---
+subject=C = CZ, O = IoT Lab, CN = IoT Lab Issuing CA
+issuer=C = CZ, O = IoT Lab, CN = IoT Lab Root CA
+
+subject=C = CZ, O = IoT Lab, CN = IoT Lab Root CA
+issuer=C = CZ, O = IoT Lab, CN = IoT Lab Root CA
+
+
+########## 2) POST /.well-known/est/simpleenroll (HTTP Basic: device_id + jednorázový token) ##########
+(token: 7YSU-NF2J-MV4D-NEAE)
+--- tělo požadavku = base64(DER PKCS#10) ---
+MIHQMHgCAQAwFjEUMBIGA1UEAwwLaW90LWd3LWRlbW8wWTATBgcqhkjOPQIBBggq
+hkjOPQMBBwNCAAQPcQEGF7/ke3bDHMdMHz4J079NlcNJXSfMo0lzvHlObEH23Cuw
+XEfRV1gJlN9vDrb+6hXOe92ZXK1JnCrIsH8QoAAwCgYIKoZIzj0EAwIDSAAwRQIh
+ALlftioQSbR3YkrpHbK4oltsZEVvi4RzMtKmXp3ASPOOAiAUIwGE+cQrRA1p++yh
++HXT7KvPzeadmhP4Qocqt0LC6w==
+--- obsah CSR ---
+Certificate request self-signature verify OK
+subject=CN = iot-gw-demo
+> POST /.well-known/est/simpleenroll HTTP/1.1
+> Host: est-ca.lab:8443
+> Authorization: Basic aW90LWd3LWRlbW86N1lTVS1ORjJKLU1WNEQtTkVBRQ==
+> User-Agent: curl/8.5.0
+> Accept: */*
+> Content-Type: application/pkcs10
+> Content-Length: 289
+> 
+< HTTP/1.1 200 OK
+< Server: IoTLab-EST/1.0 
+< Date: Wed, 30 Sep 2026 11:50:47 GMT
+< Content-Type: application/pkcs7-mime; smime-type=certs-only
+< Content-Length: 785
+< Content-Transfer-Encoding: base64
+< 
+--- tělo odpovědi = base64(PKCS#7 certs-only) ---
+MIICPwYJKoZIhvcNAQcCoIICMDCCAiwCAQExADAPBgkqhkiG9w0BBwGgAgQAoIIC
+EDCCAgwwggGyoAMCAQICFFOt6+iFAgzmRwVhk9y3PJGekMf4MAoGCCqGSM49BAMC
+MDwxCzAJBgNVBAYTAkNaMRAwDgYDVQQKDAdJb1QgTGFiMRswGQYDVQQDDBJJb1Qg
+TGFiIElzc3VpbmcgQ0EwHhcNMjYwOTMwMTE0NTQ3WhcNMjYwOTMwMTI1MDQ3WjA/
+MRAwDgYDVQQKDAdJb1QgTGFiMRUwEwYDVQQLDAxJb1QgR2F0ZXdheXMxFDASBgNV
+BAMMC2lvdC1ndy1kZW1vMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAED3EBBhe/
+5Ht2wxzHTB8+CdO/TZXDSV0nzKNJc7x5TmxB9twrsFxH0VdYCZTfbw62/uoVznvd
+mVytSZwqyLB/EKOBjjCBizAMBgNVHRMBAf8EAjAAMA4GA1UdDwEB/wQEAwIHgDAT
+BgNVHSUEDDAKBggrBgEFBQcDAjAWBgNVHREEDzANggtpb3QtZ3ctZGVtbzAdBgNV
+HQ4EFgQUU6VzAKCsun+QUW6oug8jKYAbfFMwHwYDVR0jBBgwFoAUmGrp+ShWjvxs
++ma7jhrfFOABBkMwCgYIKoZIzj0EAwIDSAAwRQIhAK59npS8QoBDCJkxZV000tE5
+jn9wJN57cSUy2tTd6icOAiA+IbMAsDGraTt3dZJ6jpmBUZwjhwurSWhtBGFKAYtO
+yTEA
+--- vydaný certifikát ---
+Certificate:
+    Data:
+        Version: 3 (0x2)
+        Serial Number:
+            53:ad:eb:e8:85:02:0c:e6:47:05:61:93:dc:b7:3c:91:9e:90:c7:f8
+        Signature Algorithm: ecdsa-with-SHA256
+        Issuer: C = CZ, O = IoT Lab, CN = IoT Lab Issuing CA
+        Validity
+            Not Before: Sep 30 11:45:47 2026 GMT
+            Not After : Sep 30 12:50:47 2026 GMT
+        Subject: O = IoT Lab, OU = IoT Gateways, CN = iot-gw-demo
+        Subject Public Key Info:
+            Public Key Algorithm: id-ecPublicKey
+                NIST CURVE: P-256
+        X509v3 extensions:
+            X509v3 Basic Constraints: critical
+                CA:FALSE
+            X509v3 Key Usage: critical
+                Digital Signature
+            X509v3 Extended Key Usage: 
+                TLS Web Client Authentication
+            X509v3 Subject Alternative Name: 
+                DNS:iot-gw-demo
+            X509v3 Subject Key Identifier: 
+                53:A5:73:00:A0:AC:BA:7F:90:51:6E:A8:BA:0F:23:29:80:1B:7C:53
+            X509v3 Authority Key Identifier: 
+                98:6A:E9:F9:28:56:8E:FC:6C:FA:66:BB:8E:1A:DF:14:E0:01:06:43
+    Signature Algorithm: ecdsa-with-SHA256
+
+########## 3) POST /.well-known/est/simplereenroll (mTLS - klientský certifikát) ##########
+* TLSv1.3 (OUT), TLS handshake, Client hello (1):
+* TLSv1.3 (IN), TLS handshake, Server hello (2):
+* TLSv1.3 (IN), TLS handshake, Encrypted Extensions (8):
+* TLSv1.3 (IN), TLS handshake, Request CERT (13):
+* TLSv1.3 (IN), TLS handshake, Certificate (11):
+* TLSv1.3 (IN), TLS handshake, CERT verify (15):
+* TLSv1.3 (IN), TLS handshake, Finished (20):
+* TLSv1.3 (OUT), TLS change cipher, Change cipher spec (1):
+* TLSv1.3 (OUT), TLS handshake, Certificate (11):
+* TLSv1.3 (OUT), TLS handshake, CERT verify (15):
+* TLSv1.3 (OUT), TLS handshake, Finished (20):
+* SSL connection using TLSv1.3 / TLS_AES_256_GCM_SHA384 / X25519 / id-ecPublicKey
+> POST /.well-known/est/simplereenroll HTTP/1.1
+> Host: est-ca.lab:8443
+> User-Agent: curl/8.5.0
+> Accept: */*
+> Content-Type: application/pkcs10
+> Content-Length: 289
+> 
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+* TLSv1.3 (IN), TLS handshake, Newsession Ticket (4):
+< HTTP/1.1 200 OK
+< Server: IoTLab-EST/1.0 
+< Date: Wed, 30 Sep 2026 11:50:47 GMT
+< Content-Type: application/pkcs7-mime; smime-type=certs-only
+< Content-Length: 785
+< Content-Transfer-Encoding: base64
+< 
+subject=O = IoT Lab, OU = IoT Gateways, CN = iot-gw-demo
+serial=3DE2298CC065CCC02EE43C6426AB9F834474B450
+notBefore=Sep 30 11:45:47 2026 GMT
+notAfter=Sep 30 12:50:47 2026 GMT
+
+########## 4) GET /api/v1/whoami (přihlášení novým certifikátem) ##########
+{
+  "device_id": "iot-gw-demo",
+  "serial": "3de2298cc065ccc02ee43c6426ab9f834474b450",
+  "not_after": "2026-09-30T12:50:47+00:00",
+  "seconds_left": 3598,
+  "message": "Autentizace klientským certifikátem proběhla úspěšně."
+}
+
+########## 5) Log EST serveru (journalctl -u est-server) ##########
+2026-09-30 13:50:31,992 INFO    EST server naslouchá na https://0.0.0.0:8443/.well-known/est/ (platnost cert. 60 min)
+2026-09-30 13:50:47,758 INFO    127.0.0.1       cacerts        -> 200
+2026-09-30 13:50:47,847 INFO    127.0.0.1       simpleenroll   device=iot-gw-demo -> 200 serial=53adebe885020ce647056193dcb73c919e90c7f8 not_after=2026-09-30 12:50:47Z
+2026-09-30 13:50:47,948 INFO    127.0.0.1       simplereenroll device=iot-gw-demo -> 200 old=53adebe885020ce647056193dcb73c919e90c7f8 new=3de2298cc065ccc02ee43c6426ab9f834474b450 rekey=yes not_after=2026-09-30 12:50:47Z

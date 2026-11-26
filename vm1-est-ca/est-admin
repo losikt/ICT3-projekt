@@ -1,0 +1,4 @@
+#!/bin/sh
+# /usr/local/bin/est-admin - spouští správu EST serveru pod uživatelem "est",
+# aby soubory databáze (včetně WAL) měly stále správného vlastníka.
+exec sudo -u est /usr/bin/python3 /opt/est-server/est_admin.py "$@"

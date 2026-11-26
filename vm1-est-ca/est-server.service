@@ -1,0 +1,29 @@
+[Unit]
+Description=EST server (RFC 7030) - IoT Lab certifikační autorita
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=est
+Group=est
+ExecStart=/usr/bin/python3 /opt/est-server/est_server.py -c /etc/est-server/est-server.conf
+Restart=on-failure
+RestartSec=3
+
+# zabezpečení služby (sandboxing systemd)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ReadWritePaths=/var/lib/est-ca
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+[Unit]
+Description=EST klient - obnova certifikátu IoT brány
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/est-client run
+
+# zabezpečení služby
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ReadWritePaths=/var/lib/est-client

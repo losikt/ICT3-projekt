@@ -1,0 +1,19 @@
+$ /tmp/estclient cacerts -server est-ca.lab:8443 -insecure -out cacerts.pem
+  (exit 0)
+subject=C = CZ, O = IoT Lab, CN = IoT Lab Issuing CA
+subject=C = CZ, O = IoT Lab, CN = IoT Lab Root CA
+$ /tmp/estclient enroll -server est-ca.lab:8443 -explicit cacerts.pem -key key.pem -cn iot-gw-interop -user iot-gw-interop -pass VY2L-4ZS9-H9CR-YLW5 -out cert.pem
+  (exit 0)
+subject=O = IoT Lab, OU = IoT Gateways, CN = iot-gw-interop
+serial=02137B765E1298DC67C54CAE37639097D6627F3C
+notAfter=Sep 30 12:44:04 2026 GMT
+$ /tmp/estclient reenroll -server est-ca.lab:8443 -explicit cacerts.pem -key key.pem -certs cert.pem -out cert2.pem
+  (exit 0)
+subject=O = IoT Lab, OU = IoT Gateways, CN = iot-gw-interop
+serial=4E20DCCC8950DAB77BD784725EF1124023D5EB94
+notAfter=Sep 30 12:44:04 2026 GMT
+$ /tmp/estclient enroll -server est-ca.lab:8443 -explicit cacerts.pem -key key.pem -cn iot-gw-interop -user iot-gw-interop -pass VY2L-4ZS9-H9CR-YLW5 -out cert3.pem
+estclient: failed to get certificate: no active token for device
+  (exit 1)
+$ /tmp/estclient csrattrs -server est-ca.lab:8443 -explicit cacerts.pem
+  (exit 0)
